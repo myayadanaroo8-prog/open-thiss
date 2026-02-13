@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>&#8203;</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; overflow: hidden; font-family: 'Poppins', sans-serif; text-align: center; background: #ffe6f2; }
+  .heart { position: fixed; font-size: 22px; animation: floatUp linear infinite; opacity: 0.9; pointer-events:none; }
+  @keyframes floatUp { 0%{ transform: translateY(100vh); opacity:1;} 100%{ transform: translateY(-10vh); opacity:0;} }
+
+  #content { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:white;
+             padding:30px; border-radius:25px; width:85%; max-width:450px;
+             box-shadow:0 5px 20px rgba(255,0,100,0.25); }
+
+  h1 { font-family:'Pacifico', cursive; font-size:2.2rem; margin-bottom:20px; color:#ff4d88; }
+
+  button { padding:14px 28px; margin:10px; font-size:1.3rem; font-weight:600;
+           cursor:pointer; border:none; border-radius:15px; transition:0.2s; }
+
+  #yesBtn { background:#ff4d88; color:white; }
+  #noBtn { background:white; color:#ff4d88; border:2px solid #ff4d88; }
+
+  .firework { position:fixed; width:6px; height:6px; border-radius:50%; animation:explode 1s ease-out forwards; }
+  @keyframes explode { 0%{ transform:scale(1); opacity:1;} 100%{ transform:scale(12); opacity:0;} }
+</style>
+</head>
+
+<body>
+
+<audio id="bgm" autoplay loop>
+  <source src="https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Kevin_MacLeod/Calming/Heartwarming.mp3" type="audio/mpeg">
+</audio>
+
+<div id="content">
+  <h1 id="question">Will you be my Valentine? 💖</h1>
+  <div id="buttons">
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+  </div>
+</div>
+
+<script>
+let noClicks = 0;
+
+const question = document.getElementById("question");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const btnContainer = document.getElementById("buttons");
+
+// Floating hearts
+const heartEmojis = ["🩷","🤍","🩵","❤️","🧡","💛","💚","🩶","♥️"];
+
+function createHeart() {
+  const h = document.createElement("div");
+  h.classList.add("heart");
+  h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+  h.style.left = Math.random() * 100 + "vw";
+  h.style.fontSize = 20 + Math.random()*30 + "px";
+  h.style.animationDuration = 3 + Math.random()*4 + "s";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 7000);
+}
+setInterval(createHeart, 300);
+
+// Fireworks
+function firework(x, y) {
+  for (let i = 0; i < 25; i++) {
+    const spark = document.createElement("div");
+    spark.classList.add("firework");
+    spark.style.left = x + "px";
+    spark.style.top = y + "px";
+    spark.style.background = `hsl(${Math.random()*360}, 100%, 65%)`;
+    document.body.appendChild(spark);
+    setTimeout(() => spark.remove(), 900);
+  }
+}
+
+// Final YES messages
+const normalEndings = [
+"Ahh you said yes? Look at you… acting like you don’t enjoy choosing me 😌💗",
+"A yes?? Okay, now you have to buy me chocolate for Valentine’s. 🍫😌",
+"You said yes… I’m calm, but inside I’m kicking my legs like a fool 😭💕",
+"Yes? From you?? Wow… suddenly the world feels softer 😌🌸",
+"A yes?? 👀 Are you flirting with me, or being nice? Either way, I’ll take it 😌💗",
+"Well well… you said yes. Don’t act shocked if I call you 'babe' by accident 😏💘",
+"Aw you said yes 💗 Look at us… healing my single-for-years energy together 😌",
+"A yes?? Hold my hand or something, I’m shy now 😳✨",
+"Yes? Honestly… I kinda hoped you would 😌💞",
+"You said yes! Now I can stop pretending I don’t like you that much 🤭💘",
+"A yes… okay confession: you make me smile more than I admit 😳💗",
+"Aw you said yes 💕 Now go buy me chocolate. Immediately. 🍫😌",
+"YES??? Wow… suddenly being single for years doesn’t feel so tragic 😭💞",
+"I didn’t expect you to say yes… but I’m really glad you did 😌💗"
+];
+
+const rareEndings = [
+"A rare yes… okay, here: I like you more than I should 😌❤️",
+"Congrats, you unlocked the secret ending: now you owe me bubble tea AND chocolate 😏🧋🍫",
+"A rare yes from you… my heart just did a soft little “oh.” 💗"
+];
+
+function noClickEnding() {
+  if (noClicks <= 2) return "You played with me hmm? 😒 But fine… I still like you 💗";
+  if (noClicks <= 5) return "You made me suffer 😭 you better hug me now 💞";
+  return "Oh NOW you say yes?? After torturing me?? We’re fighting… but also I love you 😤💗😭";
+}
+
+// YES button logic
+yesBtn.addEventListener("click", () => {
+  let chosen = "";
+
+  if (Math.random() < 0.01) {
+    chosen = rareEndings[Math.floor(Math.random()*rareEndings.length)];
+  } else {
+    if (noClicks > 0 && Math.random() < 0.3) {
+      chosen = noClickEnding();
+    } else {
+      chosen = normalEndings[Math.floor(Math.random()*normalEndings.length)];
+    }
+  }
+
+  question.textContent = chosen;
+  btnContainer.innerHTML = "";
+
+  setInterval(() => {
+    firework(Math.random()*window.innerWidth, Math.random()*window.innerHeight);
+  }, 300);
+});
+
+// NO button logic
+noBtn.addEventListener("click", () => {
+  noClicks++;
+
+  const yesSize = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+  const noSize = parseFloat(window.getComputedStyle(noBtn).fontSize);
+
+  yesBtn.style.fontSize = (yesSize * 1.6) + "px";
+  noBtn.style.fontSize = (noSize * 0.6) + "px";
+
+  if (noClicks === 1) question.textContent = "Are you suuure? 🥺💗";
+  else if (noClicks === 2) question.textContent = "Really REALLY sure?? 😢💞";
+  else if (noClicks === 3) question.textContent = "You're breaking my heart 😭💗";
+  else {
+    question.textContent = "No more NO 😤 Choose YES 💕";
+    btnContainer.innerHTML = `
+      <button id="yes1" style="font-size:2rem;background:#ff4d88;color:white;border:none;border-radius:12px;padding:14px 28px;">Yes</button>
+      <button id="yes2" style="font-size:2rem;background:#ff4d88;color:white;border:none;border-radius:12px;padding:14px 28px;">Yes</button>
+    `;
+    document.getElementById("yes1").onclick = () => yesBtn.click();
+    document.getElementById("yes2").onclick = () => yesBtn.click();
+  }
+});
+</script>
+
+</body>
+</html>
